@@ -1,49 +1,79 @@
-import React from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import authService from '../services/authService';
-
-function Navbar() {
-  const navigate = useNavigate();
-  const isLogged = authService.isLoggedIn();
-  const isAdmin  = authService.isAdmin();
-  const user     = authService.getUser();
-
-  const handleLogout = async () => {
-    await authService.logout();
-    navigate('/login');
+import React, { useState } from "react";
+import { Link, NavLink, useNavigate, useLocation } from "react-router-dom";
+import authService from "../services/authService";
+import { Brand, Icon } from "./UI";
+export default function Navbar() {
+  const [open, setOpen] = useState(false),
+    [busy, setBusy] = useState(false);
+  const navigate = useNavigate(),
+    location = useLocation();
+  const logout = async () => {
+    setBusy(true);
+    try {
+      await authService.logout();
+    } catch (_) {
+      /* Local credentials are cleared by the service. */
+    } finally {
+      setBusy(false);
+      setOpen(false);
+      navigate("/login");
+    }
   };
-
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/90 backdrop-blur-xl">
-      <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
-        <Link to="/" className="flex items-center gap-3">
-          <span className="sr-logo-mark">SR</span>
-          <span>
-            <span className="block text-lg font-black text-slate-950">SaadRent</span>
-            <span className="block text-xs font-medium text-slate-500">Premium car rental</span>
-          </span>
+    <header className="site-header">
+      <div className="container header-inner">
+        <Link
+          to="/"
+          aria-label="SaadRent accueil"
+          onClick={() => setOpen(false)}
+        >
+          <Brand />
         </Link>
-
-        <nav className="flex flex-wrap items-center justify-end gap-2">
-          <Link to="/" className="sr-btn-secondary">Voitures</Link>
-          {isLogged ? (
+        <button
+          className="mobile-toggle"
+          aria-expanded={open}
+          aria-controls="main-nav"
+          onClick={() => setOpen(!open)}
+        >
+          Menu <Icon name={open ? "close" : "menu"} />
+        </button>
+        <nav
+          id="main-nav"
+          className={open ? "main-nav is-open" : "main-nav"}
+          aria-label="Navigation principale"
+          onClick={() => setOpen(false)}
+        >
+          <NavLink to="/" end>
+            Accueil
+          </NavLink>
+          <NavLink
+            to="/cars"
+            className={location.pathname.startsWith("/cars") ? "active" : ""}
+          >
+            Nos véhicules
+          </NavLink>
+          <NavLink to="/dashboard">Mon espace</NavLink>
+          {authService.isLoggedIn() ? (
             <>
-              <Link to="/dashboard" className="sr-btn-secondary">Dashboard</Link>
-              <Link to="/reservations" className="sr-btn-secondary">Réservations</Link>
-              {isAdmin && <Link to="/admin" className="sr-btn-secondary border-amber-200 text-amber-700 hover:bg-amber-50">Admin BI</Link>}
-              <span className="hidden md:inline text-sm font-semibold text-slate-600 ml-2">{user?.name}</span>
-              <button onClick={handleLogout} className="sr-btn-secondary">Déconnexion</button>
+              <NavLink to="/reservations">Réservations</NavLink>
+              {authService.isAdmin() && (
+                <NavLink to="/admin">Administration</NavLink>
+              )}
+              <button
+                className="sr-btn-secondary"
+                disabled={busy}
+                onClick={logout}
+              >
+                {busy ? "Déconnexion…" : "Déconnexion"}
+              </button>
             </>
           ) : (
-            <>
-              <Link to="/login" className="sr-btn-secondary">Connexion</Link>
-              <Link to="/register" className="sr-btn-primary">S'inscrire</Link>
-            </>
+            <Link className="sr-btn-secondary nav-login" to="/login">
+              Connexion
+            </Link>
           )}
         </nav>
       </div>
     </header>
   );
 }
-
-export default Navbar;
