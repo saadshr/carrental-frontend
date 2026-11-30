@@ -1,26 +1,59 @@
-# 🚗 Car Rental · Frontend
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/saadrent-logo-dark.svg">
+    <img src="docs/assets/saadrent-logo.svg" width="280" alt="SaadRent">
+  </picture>
+</p>
 
-![React 19](https://img.shields.io/badge/React-19-087EA4?style=for-the-badge&logo=react&logoColor=white)
-![React Router 7](https://img.shields.io/badge/React%20Router-7-B52A40?style=for-the-badge&logo=reactrouter&logoColor=white)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-036982?style=for-the-badge&logo=tailwindcss&logoColor=white)
-![Axios](https://img.shields.io/badge/Axios-5A29E4?style=for-the-badge&logo=axios&logoColor=white)
-![Node.js 20+](https://img.shields.io/badge/Node.js-20%2B-306B32?style=for-the-badge&logo=nodedotjs&logoColor=white)
+<h1 align="center">L'expérience de location, côté client.</h1>
 
-[Démarrage](#lancer-en-local) · [Pages](#pages) · [Tests et build](#vérification-et-build)
+<p align="center">Une interface automobile pensée pour chercher, comparer et réserver une voiture au Maroc.</p>
 
----
+<p align="center">
+  <img src="https://img.shields.io/badge/React-19-20232A?logo=react&logoColor=61DAFB" alt="React 19">
+  <img src="https://img.shields.io/badge/React_Router-7-CA4245?logo=reactrouter&logoColor=white" alt="React Router 7">
+  <img src="https://img.shields.io/badge/Tailwind_CSS-3-0F172A?logo=tailwindcss&logoColor=38BDF8" alt="Tailwind CSS 3">
+  <img src="https://img.shields.io/badge/Playwright-Tests-2EAD33?logo=playwright&logoColor=white" alt="Tests avec Playwright">
+</p>
 
-Interface React pour parcourir un catalogue de voitures, créer et gérer des réservations, et administrer la flotte. L'interface utilise React 19, React Router 7, Tailwind CSS et Axios.
+<p align="center">
+  <a href="#aperçu-bureau">Aperçu</a> · <a href="#démarrage-local">Installation</a> · <a href="#vérification">Tests</a> · <a href="https://github.com/saadshr/carrental-backend">API Laravel</a>
+</p>
 
-- Les visiteurs peuvent consulter le catalogue et la fiche de chaque voiture.
-- Les utilisateurs connectés peuvent réserver une voiture, suivre leurs réservations et annuler celles qui le permettent.
-- Les administrateurs peuvent gérer les voitures, confirmer des réservations et consulter les indicateurs globaux.
+## Aperçu bureau
 
-## Lancer en local
+![Accueil SaadRent : navigation, recherche et sélection de véhicules](docs/assets/home-desktop-1920.jpg)
 
-Installer Node.js 20 ou plus récent avec npm, puis démarrer l'API Laravel. [Instructions du backend](https://github.com/saadshr/carrental-backend)
+**Accueil — navigateur 1920 × 1080.** Capture réelle de l'application locale connectée à l'API Laravel avec des données de démonstration. Les visuels automobiles sont les illustrations utilisées par l'interface.
 
-Depuis le dossier qui contient les dépôts, cloner le frontend si nécessaire, puis lancer les commandes suivantes.
+<details>
+<summary>Voir l'accueil complet — navigateur de 1600 px de large</summary>
+
+![Page d'accueil complète : sélection de véhicules, catégories et pied de page](docs/assets/home-full-desktop-1600.jpg)
+
+Capture de toute la page depuis une fenêtre de 1600 × 1000, sans montage.
+
+</details>
+
+### Le catalogue
+
+![Catalogue SaadRent sur ordinateur avec recherche, filtres et tri](docs/assets/catalog-desktop-1600.jpg)
+
+**Catalogue — navigateur 1600 × 1000.** Recherche par marque ou modèle, catégories, budget maximal, disponibilité et tri. Toutes les captures de ce README sont au format bureau et sont conservées dans [docs/assets](docs/assets).
+
+## Parcours disponibles
+
+- **Découvrir** : accueil éditorial, sélection de véhicules et recherche vers le catalogue.
+- **Choisir** : catalogue filtrable, tri, fiches véhicule et tarif journalier en DH.
+- **Réserver** : dates, estimation du montant, notes et validation côté serveur. La sélection est conservée lors du passage par la connexion.
+- **Suivre** : espace personnel, informations du compte, historique et annulation des réservations autorisées.
+- **Administrer** : gestion des véhicules, suivi et confirmation des réservations, indicateurs issus de l'API.
+
+Les routes principales sont `/`, `/cars`, `/cars/:id`, `/login`, `/register`, `/dashboard`, `/reservations` et `/admin`. L'accès aux espaces protégés dépend de l'authentification et du rôle.
+
+## Démarrage local
+
+Prérequis : **Node.js 20+**, npm et le [backend Laravel](https://github.com/saadshr/carrental-backend) installé et démarré. Les deux dépôts restent indépendants.
 
 ```powershell
 git clone https://github.com/saadshr/carrental-frontend.git
@@ -29,24 +62,47 @@ npm ci
 npm start
 ```
 
-Ouvrir [localhost:3000](http://localhost:3000). Le frontend utilise par défaut `http://127.0.0.1:8000/api`. port (8000) Pour changer cette adresse, créer un fichier `.env.local` à la racine du frontend avec la valeur voulue, puis redémarrer `npm start`.
+Ouvrir [localhost:3000](http://localhost:3000). Par défaut, le client utilise `http://127.0.0.1:8000/api`. Pour une autre adresse, créer un fichier local `.env.local` :
 
 ```dotenv
 REACT_APP_API_URL=http://127.0.0.1:8000/api
 ```
 
-Si le frontend est hébergé sur un autre domaine, ajouter son origine à la configuration CORS de l'API Laravel. Le client Axios joint le JWT aux requêtes authentifiées sous la forme `Authorization: Bearer <token>`.
+Redémarrer le serveur après modification. Cette variable est intégrée au build et doit contenir une URL publique, jamais un secret. L'API doit autoriser l'origine du navigateur dans sa configuration CORS. Le client transmet le JWT dans l'en-tête `Authorization: Bearer …` et gère les erreurs de validation et les sessions expirées.
 
-## Pages
+## Architecture
 
-- Catalogue et fiches des voitures · `/` et `/cars/:id`
-- Connexion et inscription · `/login` et `/register`
-- Tableau de bord et réservations personnelles · `/dashboard` et `/reservations`
-- Administration de la flotte et des réservations · `/admin`
+React 19 et React Router 7 assurent les pages et la navigation. Axios centralise les appels à l'API ; Tailwind CSS et les composants partagés portent l'identité visuelle. Les règles de réservation, le prix définitif et les permissions restent gérés par Laravel.
 
-Les écrans se trouvent dans `src/pages/` et les appels HTTP dans `src/services/`.
+- [src](src) : pages, composants, intégration API et styles.
+- [public](public) : ressources statiques et point d'entrée HTML.
+- [tests/e2e](tests/e2e) : parcours navigateur Playwright.
+- [scripts/e2e.cjs](scripts/e2e.cjs) : lancement isolé des tests de bout en bout.
+- [docs/assets](docs/assets) : logo et captures réelles utilisés ici.
 
-## Vérification et build
+## Vérification
 
-- `npm run build` génère les fichiers statiques dans `build/`. Configurer l'hébergement pour servir `index.html` lors de l'ouverture directe d'une route React.
-- `npm test` lance Jest. Le test actuellement versionné dans `src/App.test.js` cible encore l'écran d'exemple de Create React App et doit être adapté à l'application.
+```powershell
+# Tests unitaires, sans mode interactif
+npm test -- --watchAll=false
+
+# Build de production
+npm run build
+
+# Parcours de bout en bout avec le backend
+npm run test:e2e
+```
+
+Les tests unitaires couvrent notamment les filtres, les calculs de dates et de prix, les médias et leurs URL. Le lanceur E2E attend le backend dans `../carrental-backend` avec ses dépendances PHP installées ; `SAADRENT_BACKEND_DIR` permet d'indiquer un autre emplacement. PHP avec SQLite et Chrome doivent être disponibles pour la configuration actuelle.
+
+Les tests E2E démarrent leurs propres serveurs sur les ports **3011 / 8011**, utilisent une base SQLite temporaire et des identifiants éphémères, puis nettoient leurs ressources. Ils refusent de réutiliser un serveur existant. Ils ne valident pas le comportement spécifique à MySQL.
+
+Le build est produit dans `build/`. Configurer l'hébergement pour renvoyer `index.html` sur les routes React et définir `REACT_APP_API_URL` avant la compilation.
+
+## Périmètre actuel
+
+La disponibilité affichée correspond au statut actuel du véhicule ; il n'existe pas de calendrier de disponibilité par période. Le modèle API fournit une image par véhicule. Les informations du profil sont consultables ; leur modification et le paiement en ligne ne font pas partie du parcours actuel. La validation sur une instance MySQL authentifiée reste à effectuer côté backend.
+
+---
+
+Développé par **Saad Sahraoui** · [GitHub](https://github.com/saadshr) · [Dépôt backend](https://github.com/saadshr/carrental-backend)
